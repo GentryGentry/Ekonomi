@@ -22,3 +22,4 @@
 - Exakt fakturatext vid kontantmetoden mot Skatteverket (finns redan som "att verifiera" i Grund).
 - Obligatoriska fakturauppgifter enligt mervärdesskattelagen kontrolleras mot fakturamallen innan första faktura.
 - Konton och momskoder bekräftas av redovisningskonsult.
+| D-016 | CLI i `src/cli` (kommandot `npm run ekonomi -- <kommando>`) är enda gränssnittet för första fakturan. Utfärdare och kunder läses från JSON utanför repot. Förslag på fakturatext för kontantmetoden: "Redovisning sker enligt kontantmetoden" (Allen valde förslaget 2026-12-20). Texten är OKONTROLLERAD mot lagtext och ska verifieras (konsult/Skatteverket) före faktura 1001. Månadsvis fakturering för Sågenvägen (Allen 2026-12-20), inget faktureringsschema i koden. | D-008. Texten låser upp utfärdande utan att gissa i kod: den är data hos utfärdaren. | Standardtext hårdkodad: kan bli fel på lagstadgad uppgift. |
