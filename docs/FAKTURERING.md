@@ -26,3 +26,6 @@ leveransdatum/period, underlag per momssats, momssats, momsbelopp i SEK. Dessuto
 7. **Sen betalning i låst period**: kärnan har inte perioder än. `recordPayment` kastar kärnans fel, betalningen ligger kvar som `unbookedPayments()` och kan omförsökas.
 8. Månads- eller kvartalsfakturering för Sågenvägen: påverkar schema, inte byggt.
 9. Partiell kredit och CLI saknas (D-008: CLI först).
+
+## CLI (D-016)
+`npm run ekonomi -- help` listar kommandona. Flöde: `init --year 2026 --seed-articles`, `issuer-add --file <json>`, `customer-add --file <json>`, `draft`, `line`, `issue --out faktura.pdf`, `pay`, `open`, `verify`. Mall för utfärdarfil: `config/issuer.example.json`. Databasen (`data/ekonomi.db`) är gitignorerad; ta backup enligt D-007.
