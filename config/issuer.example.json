@@ -1,0 +1,12 @@
+{
+  "_note": "EXEMPEL med påhittade uppgifter. Riktig utfärdare läggs i en fil UTANFÖR repot. cashMethodText är ett FÖRSLAG som inte är kontrollerat mot Skatteverket/lagtext (D-016): kontrollera före faktura 1001.",
+  "name": "Exempelfirma",
+  "addressLines": ["Exempelvägen 1", "123 45 Exempelstad"],
+  "vatNumber": "SE000000000001",
+  "fSkatt": true,
+  "cashMethod": true,
+  "cashMethodText": "Redovisning sker enligt kontantmetoden",
+  "paymentDays": 30,
+  "firstNumber": 1001,
+  "bankgiro": "000-0000"
+}
