@@ -29,3 +29,6 @@ leveransdatum/period, underlag per momssats, momssats, momsbelopp i SEK. Dessuto
 
 ## CLI (D-016)
 `npm run ekonomi -- help` listar kommandona. Flöde: `init --year 2026 --seed-articles`, `issuer-add --file <json>`, `customer-add --file <json>`, `draft`, `line`, `issue --out faktura.pdf`, `pay`, `open`, `verify`. Mall för utfärdarfil: `config/issuer.example.json`. Databasen (`data/ekonomi.db`) är gitignorerad; ta backup enligt D-007.
+
+## Inköpsguide (D-017)
+`npm run ekonomi -- list-categories` och `npm run ekonomi -- purchase-check --category dator --amount 12500 --business-share 80`. Regler: `config/purchase-rules.json` (källor och hämtdatum, hämtade 2026-10-27, inkomstår 2026). Uppdatera varje årsskifte. Obekräftade regler är markerade och ska kontrolleras av konsult.
