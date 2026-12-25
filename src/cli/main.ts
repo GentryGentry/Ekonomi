@@ -6,6 +6,7 @@ import { createLedger } from '../core/ledger.js';
 import { initSchema, seedAccounts, openFiscalYear } from '../core/bas.js';
 import { InvoicingService, initInvoicingSchema, type IssuerInput, type CustomerInput } from '../invoicing/service.js';
 import { formatOre } from '../invoicing/money.js';
+import { loadPurchaseRules, checkPurchase } from '../purchase/check.js';
 
 /**
  * CLI (D-008): det första fakturan kräver nummer, PDF och betalning, inget webb-UI.
@@ -34,6 +35,9 @@ const USAGE = `Användning: ekonomi <kommando> [--db fil]   (standard: data/ekon
   pay --invoice N --id BETALNINGS-ID --date ÅÅÅÅ-MM-DD --amount KR
   credit --invoice N --date ÅÅÅÅ-MM-DD --out fil.pdf
   open [--as-of ÅÅÅÅ-MM-DD]                utestående fakturor
+  purchase-check --category KOD --amount KR [--vat-rate 25] [--business-share 100] [--date ÅÅÅÅ-MM-DD]
+                                           är det värt att köpa via firman? (ingen databas)
+  list-categories                          kategorier i regelboken
   verify                                   kontrollera hash-kedjan och obokade betalningar`;
 
 function req(v: string | undefined, name: string): string {
@@ -61,9 +65,30 @@ export async function runCli(argv: string[], io: CliIo, env: Record<string, stri
         db: { type: 'string' }, year: { type: 'string' }, 'seed-articles': { type: 'boolean' }, file: { type: 'string' },
         issuer: { type: 'string' }, customer: { type: 'string' }, reference: { type: 'string' }, invoice: { type: 'string' },
         article: { type: 'string' }, qty: { type: 'string' }, desc: { type: 'string' }, date: { type: 'string' },
-        delivery: { type: 'string' }, out: { type: 'string' }, id: { type: 'string' }, amount: { type: 'string' }, 'as-of': { type: 'string' },
+        delivery: { type: 'string' }, category: { type: 'string' }, 'vat-rate': { type: 'string' }, 'business-share': { type: 'string' }, out: { type: 'string' }, id: { type: 'string' }, amount: { type: 'string' }, 'as-of': { type: 'string' },
       },
     });
+    if (cmd === 'list-categories') {
+      for (const c of loadPurchaseRules().categories) io.out(`${c.code}\t${c.label}${c.verified ? '' : '\t(obekräftad)'}`);
+      return 0;
+    }
+    if (cmd === 'purchase-check') {
+      const rules = loadPurchaseRules();
+      const r = checkPurchase(rules, {
+        category: req(v.category, 'category'), grossOre: parseKrToOre(req(v.amount, 'amount')),
+        vatRate: reqInt(v['vat-rate'] ?? '25', 'vat-rate'), businessSharePct: reqInt(v['business-share'] ?? '100', 'business-share'),
+        date: v.date ?? now().toISOString().slice(0, 10),
+      });
+      const kr = (o: number) => `${formatOre(o)} kr`;
+      io.out(`${r.category.label} (BAS ${r.category.basAccount})`);
+      io.out(`Pris ${kr(r.grossOre)} inkl moms: netto ${kr(r.netOre)}, moms ${kr(r.vatOre)}`);
+      io.out(`Avdrag i inkomstdeklarationen: ${{ direct: 'direkt avdrag', depreciate: 'värdeminskningsavdrag över flera år (över halvt prisbasbelopp)', none: 'inget avdrag', unknown: 'OKLART, fråga konsult' }[r.treatment]}${r.treatment === 'direct' || r.treatment === 'depreciate' ? ` på ${kr(r.businessNetOre)} (affärsandel)` : ''}`);
+      io.out(`Ingående moms som kommer tillbaka: ${r.deductibleVatOre == null ? 'OKLART, fråga konsult' : kr(r.deductibleVatOre)}`);
+      io.out(`Du betalar ur fickan efter momsen: ${kr(r.cashOutAfterVatOre)}. Resten av avdraget minskar bara skatt och egenavgifter, aldrig hela beloppet.`);
+      for (const w of r.warnings) io.out(`OBS: ${w}`);
+      io.out('Köp bara det du skulle behöva ändå. Ingen skatterådgivning.');
+      return 0;
+    }
     const dbPath = v.db ?? env.EKONOMI_DB ?? 'data/ekonomi.db';
     if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), { recursive: true });
     db = new Database(dbPath);
